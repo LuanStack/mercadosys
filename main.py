@@ -2,6 +2,7 @@
 from views.categoria_view import menu_categorias
 from views.produto_view import menu_produtos
 from views.estoque_view import menu_estoque
+from views.venda_view import menu_vendas
 
 
 def main():
@@ -14,7 +15,7 @@ def main():
         print("\n1 - Gerenciar categorias")
         print("2 - Gerenciar produtos")
         print("3 - Controle de estoque")
-        print("4 - Frente de caixa (em desenvolvimento)")
+        print("4 - Frente de caixa")
         print("5 - Histórico de vendas (em desenvolvimento)")
         print("0 - Sair")
 
@@ -29,7 +30,10 @@ def main():
         elif opcao == "3":
             menu_estoque()
 
-        elif opcao in ["4", "5"]:
+        elif opcao == "4":
+            menu_vendas()
+
+        elif opcao == "5":
             print("\nEssa funcionalidade será desenvolvida futuramente.")
 
         elif opcao == "0":
