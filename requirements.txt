@@ -1,0 +1,3 @@
+
+# MercadoSys Python
+# Projeto desenvolvido utilizando a biblioteca padrão do Python.
