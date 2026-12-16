@@ -1,5 +1,6 @@
 
 from views.categoria_view import menu_categorias
+from views.produto_view import menu_produtos
 
 
 def main():
@@ -10,7 +11,7 @@ def main():
         print("=" * 45)
 
         print("\n1 - Gerenciar categorias")
-        print("2 - Gerenciar produtos (em desenvolvimento)")
+        print("2 - Gerenciar produtos")
         print("3 - Controle de estoque (em desenvolvimento)")
         print("4 - Frente de caixa (em desenvolvimento)")
         print("5 - Histórico de vendas (em desenvolvimento)")
@@ -21,11 +22,14 @@ def main():
         if opcao == "1":
             menu_categorias()
 
+        elif opcao == "2":
+            menu_produtos()
+
         elif opcao == "0":
             print("\nEncerrando o MercadoSys. Até logo!")
             break
 
-        elif opcao in ["2", "3", "4", "5"]:
+        elif opcao in ["3", "4", "5"]:
             print("\nEssa funcionalidade será desenvolvida futuramente.")
 
         else:

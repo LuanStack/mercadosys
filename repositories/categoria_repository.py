@@ -40,3 +40,14 @@ def buscar_por_nome(nome):
         ).fetchone()
 
         return categoria
+
+def buscar_por_id(categoria_id):
+    with obter_conexao() as conexao:
+        return conexao.execute(
+            """
+            SELECT id, nome, descricao
+            FROM categorias
+            WHERE id = ?
+            """,
+            (categoria_id,)
+        ).fetchone()
