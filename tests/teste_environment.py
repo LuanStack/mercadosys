@@ -1,7 +1,7 @@
-
-import sqlite3
 import sys
 import unittest
+
+from database.connection import obter_conexao
 
 
 class EnvironmentTest(unittest.TestCase):
@@ -15,29 +15,16 @@ class EnvironmentTest(unittest.TestCase):
             sys.base_prefix
         )
 
-    def test_sqlite_connection(self):
-        connection = sqlite3.connect(":memory:")
-
-        cursor = connection.cursor()
-        cursor.execute("SELECT 1")
-
-        result = cursor.fetchone()
-
-        self.assertEqual(result[0], 1)
-
-        connection.close()
-
-    def test_sqlite_foreign_keys(self):
-        connection = sqlite3.connect(":memory:")
-        connection.execute("PRAGMA foreign_keys = ON")
-
-        result = connection.execute(
-            "PRAGMA foreign_keys"
-        ).fetchone()
-
-        self.assertEqual(result[0], 1)
-
-        connection.close()
+    def test_mysql_connection(self):
+        conexao = obter_conexao()
+        cursor = conexao.cursor()
+        try:
+            cursor.execute("SELECT 1")
+            resultado = cursor.fetchone()
+            self.assertEqual(resultado[0], 1)
+        finally:
+            cursor.close()
+            conexao.close()
 
 
 if __name__ == "__main__":

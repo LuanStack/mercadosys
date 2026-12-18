@@ -4,8 +4,8 @@ from decimal import Decimal
 from services import estoque_service
 
 
-def formatar_quantidade(milesimos):
-    valor = Decimal(milesimos) / 1000
+def formatar_quantidade(quantidade):
+    valor = Decimal(str(quantidade)).quantize(Decimal("0.001"))
     return f"{valor:.3f}".replace(".", ",")
 
 
@@ -21,7 +21,7 @@ def selecionar_produto():
     for produto in produtos:
         print(
             f"{produto['id']} - {produto['nome']} "
-            f"| Estoque: {formatar_quantidade(produto['quantidade_estoque_milesimos'])}"
+            f"| Estoque: {formatar_quantidade(produto['quantidade_estoque'])}"
         )
 
     try:
@@ -41,8 +41,8 @@ def mostrar_estoque():
         return
 
     for produto in produtos:
-        quantidade = produto["quantidade_estoque_milesimos"]
-        minimo = produto["estoque_minimo_milesimos"]
+        quantidade = produto["quantidade_estoque"]
+        minimo = produto["estoque_minimo"]
 
         print("-" * 50)
         print(f"Código: {produto['id']}")
@@ -166,7 +166,7 @@ def mostrar_historico():
             print(f"Tipo: {movimentacao['tipo']}")
             print(
                 "Quantidade: "
-                f"{formatar_quantidade(movimentacao['quantidade_milesimos'])}"
+                f"{formatar_quantidade(movimentacao['quantidade'])}"
             )
             print(f"Descrição: {movimentacao['descricao']}")
             print(f"Data: {movimentacao['data_criacao']}")

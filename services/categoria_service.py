@@ -1,5 +1,5 @@
 
-import sqlite3
+import mysql.connector
 
 from repositories import categoria_repository
 
@@ -21,7 +21,7 @@ def cadastrar_categoria(nome, descricao=None):
 
     try:
         return categoria_repository.cadastrar(nome, descricao)
-    except sqlite3.IntegrityError:
+    except mysql.connector.IntegrityError:
         raise ValueError("Não foi possível cadastrar essa categoria.")
 
 

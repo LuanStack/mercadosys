@@ -5,14 +5,12 @@ from services import produto_service
 from services import categoria_service
 
 
-def formatar_dinheiro(centavos):
-    valor = Decimal(centavos) / 100
-    return f"R$ {valor:.2f}".replace(".", ",")
+def formatar_dinheiro(valor):
+    return f"R$ {Decimal(valor):.2f}".replace(".", ",")
 
 
-def formatar_quantidade(milesimos):
-    valor = Decimal(milesimos) / 1000
-    return f"{valor:.3f}".replace(".", ",")
+def formatar_quantidade(valor):
+    return f"{Decimal(valor):.3f}".replace(".", ",")
 
 
 def mostrar_produto(produto):
@@ -21,8 +19,8 @@ def mostrar_produto(produto):
     print(f"Nome: {produto['nome']}")
     print(f"Categoria: {produto['categoria_nome']}")
     print(f"Código de barras: {produto['codigo_barras'] or 'Não informado'}")
-    print(f"Preço de venda: {formatar_dinheiro(produto['preco_venda_centavos'])}")
-    print(f"Estoque: {formatar_quantidade(produto['quantidade_estoque_milesimos'])}")
+    print(f"Preço de venda: {formatar_dinheiro(produto['preco_venda'])}")
+    print(f"Estoque: {formatar_quantidade(produto['quantidade_estoque'])}")
     print(f"Situação: {'Ativo' if produto['ativo'] else 'Desativado'}")
 
 

@@ -5,13 +5,13 @@ from services import venda_service
 from services import produto_service
 
 
-def formatar_dinheiro(centavos):
-    valor = Decimal(centavos) / 100
-    return f"R$ {valor:.2f}".replace(".", ",")
+def formatar_dinheiro(valor):
+    quantia = Decimal(str(valor)).quantize(Decimal("0.01"))
+    return f"R$ {quantia:.2f}".replace(".", ",")
 
 
-def formatar_quantidade(milesimos):
-    valor = Decimal(milesimos) / 1000
+def formatar_quantidade(quantidade):
+    valor = Decimal(str(quantidade)).quantize(Decimal("0.001"))
     return f"{valor:.3f}".replace(".", ",")
 
 
@@ -30,11 +30,11 @@ def mostrar_carrinho(carrinho):
         print(f"Produto: {item['nome']}")
         print(
             f"Quantidade: "
-            f"{formatar_quantidade(item['quantidade_milesimos'])}"
+            f"{formatar_quantidade(item['quantidade'])}"
         )
         print(
             f"Preço unitário: "
-            f"{formatar_dinheiro(item['preco_unitario_centavos'])}"
+            f"{formatar_dinheiro(item['preco_unitario'])}"
         )
         print(f"Subtotal: {formatar_dinheiro(subtotal)}")
 
@@ -51,7 +51,7 @@ def listar_produtos_disponiveis():
 
     produtos = [
         produto for produto in produtos
-        if produto["ativo"] and produto["quantidade_estoque_milesimos"] > 0
+        if produto["ativo"] and produto["quantidade_estoque"] > 0
     ]
 
     if not produtos:
@@ -64,11 +64,11 @@ def listar_produtos_disponiveis():
         print(f"Nome: {produto['nome']}")
         print(
             f"Preço: "
-            f"{formatar_dinheiro(produto['preco_venda_centavos'])}"
+            f"{formatar_dinheiro(produto['preco_venda'])}"
         )
         print(
             f"Estoque: "
-            f"{formatar_quantidade(produto['quantidade_estoque_milesimos'])}"
+            f"{formatar_quantidade(produto['quantidade_estoque'])}"
         )
 
 
@@ -178,7 +178,7 @@ def finalizar_compra(carrinho):
         )
 
     else:
-        valor_recebido = Decimal(total) / 100
+        valor_recebido = Decimal(str(total)).quantize(Decimal("0.01"))
 
     confirmacao = input(
         "\nConfirmar finalização da venda? (s/n): "
@@ -199,11 +199,11 @@ def finalizar_compra(carrinho):
         print("          VENDA FINALIZADA!")
         print("=" * 45)
         print(f"Número da venda: {resultado['venda_id']}")
-        print(f"Total: {formatar_dinheiro(resultado['total_centavos'])}")
+        print(f"Total: {formatar_dinheiro(resultado['total'])}")
         print(f"Pagamento: {forma_pagamento}")
 
         if forma_pagamento == "DINHEIRO":
-            print(f"Troco: {formatar_dinheiro(resultado['troco_centavos'])}")
+            print(f"Troco: {formatar_dinheiro(resultado['troco'])}")
 
         print("=" * 45)
 

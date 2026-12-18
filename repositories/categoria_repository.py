@@ -1,53 +1,58 @@
-
 from database.connection import obter_conexao
 
 
 def cadastrar(nome, descricao=None):
-    with obter_conexao() as conexao:
-        cursor = conexao.execute(
-            """
-            INSERT INTO categorias (nome, descricao)
-            VALUES (?, ?)
-            """,
-            (nome, descricao)
-        )
+  conexao = obter_conexao()
+  cursor = conexao.cursor()
 
-        return cursor.lastrowid
+  cursor.execute(
+      "INSERT INTO categorias (nome, descricao) VALUES (%s, %s)",
+      (nome, descricao),
+  )
+  conexao.commit()  # Obrigatório para salvar alterações
+  id_criado = cursor.lastrowid
+
+  cursor.close()
+  conexao.close()
+  return id_criado
 
 
 def listar_todas():
-    with obter_conexao() as conexao:
-        categorias = conexao.execute(
-            """
-            SELECT id, nome, descricao
-            FROM categorias
-            ORDER BY nome
-            """
-        ).fetchall()
+  conexao = obter_conexao()
+  cursor = conexao.cursor(dictionary=True)
 
-        return categorias
+  cursor.execute("SELECT id, nome, descricao FROM categorias ORDER BY nome")
+  resultado = cursor.fetchall()
+
+  cursor.close()
+  conexao.close()
+  return resultado
 
 
 def buscar_por_nome(nome):
-    with obter_conexao() as conexao:
-        categoria = conexao.execute(
-            """
-            SELECT id, nome, descricao
-            FROM categorias
-            WHERE nome = ? COLLATE NOCASE
-            """,
-            (nome,)
-        ).fetchone()
+  conexao = obter_conexao()
+  cursor = conexao.cursor(dictionary=True)
 
-        return categoria
+  cursor.execute(
+      "SELECT id, nome, descricao FROM categorias WHERE nome = %s", (nome,)
+  )
+  resultado = cursor.fetchone()
+
+  cursor.close()
+  conexao.close()
+  return resultado
+
 
 def buscar_por_id(categoria_id):
-    with obter_conexao() as conexao:
-        return conexao.execute(
-            """
-            SELECT id, nome, descricao
-            FROM categorias
-            WHERE id = ?
-            """,
-            (categoria_id,)
-        ).fetchone()
+  conexao = obter_conexao()
+  cursor = conexao.cursor(dictionary=True)
+
+  cursor.execute(
+      "SELECT id, nome, descricao FROM categorias WHERE id = %s",
+      (categoria_id,),
+  )
+  resultado = cursor.fetchone()
+
+  cursor.close()
+  conexao.close()
+  return resultado

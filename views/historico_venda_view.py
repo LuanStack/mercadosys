@@ -4,13 +4,12 @@ from decimal import Decimal
 from services import historico_venda_service
 
 
-def formatar_dinheiro(centavos):
-    valor = Decimal(centavos) / 100
-    return f"R$ {valor:.2f}".replace(".", ",")
+def formatar_dinheiro(valor):
+    return f"R$ {Decimal(valor):.2f}".replace(".", ",")
 
 
-def formatar_quantidade(milesimos):
-    valor = Decimal(milesimos) / 1000
+def formatar_quantidade(quantidade):
+    valor = Decimal(str(quantidade)).quantize(Decimal("0.001"))
     return f"{valor:.3f}".replace(".", ",")
 
 
@@ -27,7 +26,7 @@ def listar_vendas():
         print("-" * 50)
         print(f"Código da venda: {venda['id']}")
         print(f"Data: {venda['data_criacao']}")
-        print(f"Total: {formatar_dinheiro(venda['total_centavos'])}")
+        print(f"Total: {formatar_dinheiro(venda['total'])}")
         print(f"Pagamento: {venda['forma_pagamento']}")
         print(f"Situação: {venda['situacao']}")
 
@@ -61,32 +60,32 @@ def consultar_detalhes_venda():
             print(f"Produto: {item['produto_nome']}")
             print(
                 f"Quantidade: "
-                f"{formatar_quantidade(item['quantidade_milesimos'])}"
+                f"{formatar_quantidade(item['quantidade'])}"
             )
             print(
                 f"Preço unitário: "
-                f"{formatar_dinheiro(item['preco_unitario_centavos'])}"
+                f"{formatar_dinheiro(item['preco_unitario'])}"
             )
             print(
                 f"Subtotal: "
-                f"{formatar_dinheiro(item['subtotal_centavos'])}"
+                f"{formatar_dinheiro(item['subtotal'])}"
             )
 
         print("-" * 45)
 
         print(
             f"TOTAL: "
-            f"{formatar_dinheiro(venda['total_centavos'])}"
+            f"{formatar_dinheiro(venda['total'])}"
         )
 
         print(
             f"Valor recebido: "
-            f"{formatar_dinheiro(venda['valor_recebido_centavos'])}"
+            f"{formatar_dinheiro(venda['valor_recebido'])}"
         )
 
         print(
             f"Troco: "
-            f"{formatar_dinheiro(venda['troco_centavos'])}"
+            f"{formatar_dinheiro(venda['troco'])}"
         )
 
         print("=" * 50)

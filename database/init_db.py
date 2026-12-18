@@ -1,21 +1,25 @@
+from pathlib import Path
+from database.connection import obter_conexao
 
-from database.connection import obter_conexao, CAMINHO_BANCO
-
+CAMINHO_SCHEMA = Path(__file__).parent / "schema.sql"
 
 def inicializar_banco_dados():
-    caminho_esquema = (
-        CAMINHO_BANCO.parent / "database" / "schema.sql"
-    )
+  conexao = obter_conexao()
+  cursor = conexao.cursor()
 
-    with obter_conexao() as conexao:
-        with open(caminho_esquema, "r", encoding="utf-8") as arquivo:
-            esquema = arquivo.read()
+  with open(CAMINHO_SCHEMA, "r", encoding="utf-8") as arquivo:
+    sql = arquivo.read()
 
-        conexao.executescript(esquema)
+  # Executa cada comando separado por ";"
+  for comando in sql.split(";"):
+    if comando.strip():
+      cursor.execute(comando)
 
-    print("Banco de dados inicializado com sucesso!")
-    print(f"Localização: {CAMINHO_BANCO}")
+  conexao.commit()
+  cursor.close()
+  conexao.close()
+  print("Banco de dados criado com sucesso!")
 
 
 if __name__ == "__main__":
-    inicializar_banco_dados()
+  inicializar_banco_dados()

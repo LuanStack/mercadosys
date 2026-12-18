@@ -1,49 +1,44 @@
 
-import sqlite3
+import mysql.connector
 from decimal import Decimal, InvalidOperation
 
 from repositories import produto_repository
 from repositories import categoria_repository
 
 
-def converter_para_centavos(valor):
+def converter_para_reais(valor):
     try:
         numero = Decimal(valor.strip().replace(",", "."))
 
         if not numero.is_finite() or numero < 0:
             raise ValueError
 
-        centavos = numero * 100
-
-        if centavos != centavos.to_integral_value():
+        if numero != round(numero, 2):
             raise ValueError
 
-        return int(centavos)
+        return round(numero, 2)
 
     except (InvalidOperation, ValueError, AttributeError):
         raise ValueError(
             "Informe um valor monetário válido, com no máximo duas casas decimais."
         )
 
+def converter_para(valor):
+  try:
+    numero = Decimal(str(valor).strip().replace(",", "."))
 
-def converter_para_milesimos(valor):
-    try:
-        numero = Decimal(valor.strip().replace(",", "."))
+    if not numero.is_finite() or numero < 0:
+      raise ValueError
 
-        if not numero.is_finite() or numero < 0:
-            raise ValueError
+    if numero != round(numero, 3):
+      raise ValueError
 
-        milesimos = numero * 1000
+    return round(numero, 3)
 
-        if milesimos != milesimos.to_integral_value():
-            raise ValueError
-
-        return int(milesimos)
-
-    except (InvalidOperation, ValueError, AttributeError):
-        raise ValueError(
-            "Informe uma quantidade válida, com no máximo três casas decimais."
-        )
+  except (InvalidOperation, ValueError, AttributeError):
+    raise ValueError(
+        "Informe uma quantidade válida, com no máximo três casas decimais."
+    )
 
 
 def cadastrar_produto(
@@ -69,32 +64,32 @@ def cadastrar_produto(
     if not categoria:
         raise ValueError("A categoria informada não existe.")
 
-    custo_centavos = converter_para_centavos(preco_custo)
-    venda_centavos = converter_para_centavos(preco_venda)
+    custo = converter_para_reais(preco_custo)
+    venda = converter_para_reais(preco_venda)
 
-    if venda_centavos <= 0:
+    if venda <= 0:
         raise ValueError("O preço de venda deve ser maior que zero.")
 
-    if venda_centavos < custo_centavos:
+    if venda < custo:
         raise ValueError("O preço de venda não pode ser menor que o custo.")
 
-    quantidade_milesimos = converter_para_milesimos(quantidade_estoque)
-    minimo_milesimos = converter_para_milesimos(estoque_minimo)
+    quantidade = converter_para(quantidade_estoque)
+    minimo = converter_para(estoque_minimo)
 
     dados = {
         "categoria_id": categoria_id,
         "nome": nome,
         "codigo_barras": codigo_barras.strip() or None,
         "descricao": descricao.strip() or None,
-        "preco_custo_centavos": custo_centavos,
-        "preco_venda_centavos": venda_centavos,
-        "quantidade_estoque_milesimos": quantidade_milesimos,
-        "estoque_minimo_milesimos": minimo_milesimos
+        "preco_custo": custo,
+        "preco_venda": venda,
+        "quantidade_estoque": quantidade,
+        "estoque_minimo": minimo
     }
 
     try:
         return produto_repository.cadastrar(dados)
-    except sqlite3.IntegrityError:
+    except mysql.connector.IntegrityError:
         raise ValueError(
             "Não foi possível cadastrar. Verifique se o código de barras já existe."
         )
@@ -134,16 +129,16 @@ def editar_produto(produto_id, dados):
     if not categoria:
         raise ValueError("A categoria informada não existe.")
 
-    custo_centavos = converter_para_centavos(dados["preco_custo"])
-    venda_centavos = converter_para_centavos(dados["preco_venda"])
+    custo = converter_para_reais(dados["preco_custo"])
+    venda = converter_para_reais(dados["preco_venda"])
 
-    if venda_centavos <= 0:
+    if venda <= 0:
         raise ValueError("O preço de venda deve ser maior que zero.")
 
-    if venda_centavos < custo_centavos:
+    if venda < custo:
         raise ValueError("O preço de venda não pode ser menor que o custo.")
 
-    minimo_milesimos = converter_para_milesimos(
+    minimo = converter_para(
         dados["estoque_minimo"]
     )
 
@@ -152,14 +147,14 @@ def editar_produto(produto_id, dados):
         "nome": nome,
         "codigo_barras": dados["codigo_barras"].strip() or None,
         "descricao": dados["descricao"].strip() or None,
-        "preco_custo_centavos": custo_centavos,
-        "preco_venda_centavos": venda_centavos,
-        "estoque_minimo_milesimos": minimo_milesimos
+        "preco_custo": custo,
+        "preco_venda": venda,
+        "estoque_minimo": minimo
     }
 
     try:
         produto_repository.atualizar(produto_id, dados_atualizados)
-    except sqlite3.IntegrityError:
+    except mysql.connector.IntegrityError:
         raise ValueError(
             "Não foi possível atualizar. Verifique o código de barras."
         )
